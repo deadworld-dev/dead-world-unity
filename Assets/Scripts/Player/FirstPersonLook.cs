@@ -3,28 +3,26 @@ using UnityEngine;
 public class FirstPersonLook : MonoBehaviour
 {
     public Transform playerBody;
-    public float mouseSensitivity = 2f;
+    public float sensitivity = 0.12f;
 
-    private float xRotation = 0f;
+    public float minPitch = -85f;
+    public float maxPitch = 85f;
 
-    void Start()
+    private float pitch = 0f;
+
+    public void AddLookDelta(Vector2 delta)
     {
-        Cursor.lockState = CursorLockMode.Locked;
-    }
+        float yaw = delta.x * sensitivity;
 
-    void Update()
-    {
-        float mouseX = Input.GetAxis("Mouse X") * mouseSensitivity;
-        float mouseY = Input.GetAxis("Mouse Y") * mouseSensitivity;
+        pitch -= delta.y * sensitivity;
+        pitch = Mathf.Clamp(pitch, minPitch, maxPitch);
 
-        xRotation -= mouseY;
-        xRotation = Mathf.Clamp(xRotation, -85f, 85f);
-
-        transform.localRotation = Quaternion.Euler(xRotation, 0f, 0f);
+        transform.localRotation =
+            Quaternion.Euler(pitch, 0f, 0f);
 
         if (playerBody != null)
         {
-            playerBody.Rotate(Vector3.up * mouseX);
+            playerBody.Rotate(Vector3.up * yaw);
         }
     }
 }
